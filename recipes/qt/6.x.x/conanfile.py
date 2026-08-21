@@ -455,6 +455,13 @@ class QtConan(ConanFile):
                 tool_modules = ["qttools", "qtshadertools", "qtdeclarative", "qtremoteobjects", "qtscxml",
                                 "qtquick3d", "qtlottie", "qtopcua", "qtcanvaspainter"]
                 tool_options = {m: True for m in tool_modules if self.options.get_safe(m)}
+            # The host build locates its build-time tools in this package, so
+            # options that gate tool builds must match the host build.
+            # Consumer-set options do not propagate to build-context
+            # tool_requires, so forward them explicitly. with_dbus gates
+            # qdbuscpp2xml/qdbusxml2cpp, which qtbase's dbus code generation
+            # needs when Qt is built with dbus support.
+            tool_options["with_dbus"] = self.options.with_dbus
             self.tool_requires(f"qt/{self.version}", options=tool_options)
 
     def generate(self):
